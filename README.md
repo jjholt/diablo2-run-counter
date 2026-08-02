@@ -13,6 +13,7 @@ cargo run --release
 
 ### Settings
 <img width="640" height="705" alt="image" src="https://github.com/user-attachments/assets/95cef533-375c-43f2-8be5-d0b07e8ee8b4" />
+
 The settings page works with vim motions. `O`/`i` and `o`/`a` to insert a line above or below, respectively.
 
 `h`/`l` navigate between headers. `tab` jumps to save/cancel. `j`/`k` move up/down.
