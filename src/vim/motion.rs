@@ -1,9 +1,5 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-// ------------------------------------------------------------------ //
-//  VimNavigable trait
-// ------------------------------------------------------------------ //
-
 pub trait VimNavigable {
     fn move_down(&mut self, n: usize);
     fn move_up(&mut self, n: usize);
@@ -15,10 +11,6 @@ pub trait VimNavigable {
         self.len() == 0
     }
 }
-
-// ------------------------------------------------------------------ //
-//  MotionState
-// ------------------------------------------------------------------ //
 
 /// Tracks pending count and `g` press for `gg` motion.
 /// Embed this in any widget that wants vim navigation.
@@ -49,10 +41,6 @@ impl MotionState {
         self.last_was_g = false;
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Motion key handler
-// ------------------------------------------------------------------ //
 
 /// Processes a key event for a `VimNavigable` widget.
 /// Returns `true` if the key was consumed.

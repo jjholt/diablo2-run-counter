@@ -1,9 +1,5 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-// ------------------------------------------------------------------ //
-//  VimEditable trait
-// ------------------------------------------------------------------ //
-
 pub trait VimEditable {
     /// Insert a new empty item above the cursor and enter insert mode
     fn insert_above(&mut self);
@@ -18,10 +14,6 @@ pub trait VimEditable {
     /// Move the current item down one position
     fn move_item_down(&mut self);
 }
-
-// ------------------------------------------------------------------ //
-//  EditState
-// ------------------------------------------------------------------ //
 
 /// Tracks pending `d` press for `dd` motion.
 /// Embed this in any widget that wants vim editing.
@@ -39,10 +31,6 @@ impl EditState {
         self.last_was_d = false;
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Edit key handler
-// ------------------------------------------------------------------ //
 
 /// Processes a key event for a `VimEditable` widget.
 /// Returns `true` if the key was consumed.

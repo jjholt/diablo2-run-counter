@@ -1,19 +1,11 @@
 use std::collections::VecDeque;
 
-// ------------------------------------------------------------------ //
-//  Snapshot
-// ------------------------------------------------------------------ //
-
 /// A single undoable snapshot of settings state.
 /// Taken after every confirmed action.
 #[derive(Debug, Clone)]
 pub struct Snapshot<T: Clone> {
     pub state: T,
 }
-
-// ------------------------------------------------------------------ //
-//  History
-// ------------------------------------------------------------------ //
 
 pub struct History<T: Clone> {
     /// Past states — undo pops from here

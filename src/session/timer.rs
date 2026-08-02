@@ -1,9 +1,5 @@
 use std::time::{Duration, Instant};
 
-// ------------------------------------------------------------------ //
-//  Timer
-// ------------------------------------------------------------------ //
-
 /// Tracks elapsed time with pause/resume support.
 /// Does not use any threads or async — it is purely computed on demand
 /// via `elapsed()`.
@@ -72,10 +68,6 @@ impl Timer {
         elapsed
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Timer Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default)]
 pub struct TimerBuilder {

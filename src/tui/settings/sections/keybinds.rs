@@ -5,10 +5,6 @@ use crossterm::event::KeyModifiers;
 
 use crate::config::app_config::{KeyBind, Modifier};
 
-// ------------------------------------------------------------------ //
-//  KeybindCapture
-// ------------------------------------------------------------------ //
-
 #[derive(Debug, Clone)]
 pub struct KeybindCapture {
     pub target: KeybindTarget,
@@ -41,10 +37,6 @@ impl KeybindCapture {
         self.started_at.elapsed() >= self.timeout
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Helpers
-// ------------------------------------------------------------------ //
 
 pub fn build_keybind(key_name: String, crossterm_modifiers: KeyModifiers) -> KeyBind {
     let mut modifiers = HashSet::new();

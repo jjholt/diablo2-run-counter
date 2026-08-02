@@ -8,10 +8,6 @@ use zones::ZonesConfig;
 
 use crate::error::AppError;
 
-// ------------------------------------------------------------------ //
-//  Config directory
-// ------------------------------------------------------------------ //
-
 /// Returns `~/.config/diablo2-counter`, creating it if necessary.
 pub fn config_dir() -> Result<PathBuf, AppError> {
     let base = dirs::home_dir().ok_or(AppError::NoHomeDirectory)?;
@@ -19,10 +15,6 @@ pub fn config_dir() -> Result<PathBuf, AppError> {
     fs::create_dir_all(&dir)?;
     Ok(dir)
 }
-
-// ------------------------------------------------------------------ //
-//  AppConfig  load / save
-// ------------------------------------------------------------------ //
 
 /// Loads `config.toml`. Creates the file with defaults if it does not exist.
 pub fn load_app_config() -> Result<AppConfig, AppError> {
@@ -46,10 +38,6 @@ pub fn save_app_config(config: &AppConfig) -> Result<(), AppError> {
     fs::write(path, contents)?;
     Ok(())
 }
-
-// ------------------------------------------------------------------ //
-//  ZonesConfig  load / save
-// ------------------------------------------------------------------ //
 
 /// Loads `zones.toml`. Creates the file with defaults if it does not exist.
 pub fn load_zones_config() -> Result<ZonesConfig, AppError> {

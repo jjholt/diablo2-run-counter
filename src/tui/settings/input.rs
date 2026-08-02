@@ -72,10 +72,6 @@ fn handle_command_line(state: &mut SettingsState, key: KeyEvent, input: String) 
     SettingsAction::None
 }
 
-// ------------------------------------------------------------------ //
-//  Path editing
-// ------------------------------------------------------------------ //
-
 fn handle_editing_path(state: &mut SettingsState, key: KeyEvent) -> SettingsAction {
     match key.code {
         KeyCode::Esc => {
@@ -138,10 +134,6 @@ fn handle_editing_zone(state: &mut SettingsState, key: KeyEvent) -> SettingsActi
     SettingsAction::None
 }
 
-// ------------------------------------------------------------------ //
-//  Keybind capture
-// ------------------------------------------------------------------ //
-
 fn handle_capturing_keybind(state: &mut SettingsState, key: KeyEvent) -> SettingsAction {
     if key.code == KeyCode::Esc {
         state.capture = None;
@@ -177,10 +169,6 @@ fn handle_capturing_keybind(state: &mut SettingsState, key: KeyEvent) -> Setting
     SettingsAction::None
 }
 
-// ------------------------------------------------------------------ //
-//  Unsaved warning
-// ------------------------------------------------------------------ //
-
 fn handle_unsaved_warning(state: &mut SettingsState, key: KeyEvent) -> SettingsAction {
     match key.code {
         KeyCode::Enter => {
@@ -196,10 +184,6 @@ fn handle_unsaved_warning(state: &mut SettingsState, key: KeyEvent) -> SettingsA
         _ => SettingsAction::None,
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Normal mode
-// ------------------------------------------------------------------ //
 
 fn handle_normal(state: &mut SettingsState, key: KeyEvent) -> SettingsAction {
     if state.zone_list.is_searching() {
@@ -335,10 +319,6 @@ fn handle_enter(state: &mut SettingsState) -> SettingsAction {
     }
     SettingsAction::None
 }
-
-// ------------------------------------------------------------------ //
-//  Save / Cancel helpers
-// ------------------------------------------------------------------ //
 
 fn execute_save(state: &mut SettingsState) -> SettingsAction {
     if let Some(err) = state.validate_keybinds() {

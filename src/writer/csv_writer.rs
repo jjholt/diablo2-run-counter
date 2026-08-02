@@ -10,19 +10,11 @@ use crate::config::zones::Zone;
 use crate::error::AppError;
 use crate::session::session::CompletedRun;
 
-// ------------------------------------------------------------------ //
-//  Writer command
-// ------------------------------------------------------------------ //
-
 pub enum WriterCommand {
     WriteRun(CompletedRun),
     MoveTo(PathBuf),
     Shutdown,
 }
-
-// ------------------------------------------------------------------ //
-//  CsvWriter
-// ------------------------------------------------------------------ //
 
 pub struct CsvWriter {
     tx: mpsc::Sender<WriterCommand>,
@@ -51,10 +43,6 @@ impl CsvWriter {
             .map_err(|e| AppError::Writer(e.to_string()))
     }
 }
-
-// ------------------------------------------------------------------ //
-//  CsvWriter Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default)]
 pub struct CsvWriterBuilder {
@@ -94,10 +82,6 @@ impl CsvWriterBuilder {
         Ok((CsvWriter { tx }, handle))
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Writer thread
-// ------------------------------------------------------------------ //
 
 /// Holds the lazily-created file handle and its path.
 struct WriterState {

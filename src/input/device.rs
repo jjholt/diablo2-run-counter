@@ -4,10 +4,6 @@ use std::path::PathBuf;
 
 use crate::error::AppError;
 
-// ------------------------------------------------------------------ //
-//  DeviceInfo
-// ------------------------------------------------------------------ //
-
 /// Lightweight descriptor of a discovered keyboard device.
 #[derive(Debug, Clone)]
 pub struct DeviceInfo {
@@ -22,10 +18,6 @@ impl DeviceInfo {
         Self { path, name }
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Device scanning
-// ------------------------------------------------------------------ //
 
 /// Returns all input devices that look like keyboards.
 /// A device is considered a keyboard if it reports support for
@@ -58,10 +50,6 @@ fn is_keyboard(device: &Device) -> bool {
         .iter()
         .all(|k| keys.contains(*k))
 }
-
-// ------------------------------------------------------------------ //
-//  Device selection
-// ------------------------------------------------------------------ //
 
 /// Presents the list of keyboards to the user on stdout and reads
 /// their choice from stdin. Returns the selected `DeviceInfo`.

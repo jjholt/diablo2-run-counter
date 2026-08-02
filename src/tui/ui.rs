@@ -153,10 +153,6 @@ fn draw_body(frame: &mut Frame, app: &App, area: Rect) {
     frame.render_widget(values, columns[1]);
 }
 
-// ------------------------------------------------------------------ //
-//  Footer
-// ------------------------------------------------------------------ //
-
 fn draw_footer(frame: &mut Frame, app: &App, area: Rect) {
     let next_bind = format_keybind(&app.config.keybinds.next);
     let next_str = &format!("Next: {}", next_bind);
@@ -169,7 +165,7 @@ fn draw_footer(frame: &mut Frame, app: &App, area: Rect) {
         Span::raw("    "),
         hint_key(pause_str),
         Span::raw("    "),
-        hint_key("Settings: Ctrl+, or ?"),
+        hint_key("Settings: ?"),
     ]);
 
     let block = Block::default().borders(Borders::ALL);

@@ -1,9 +1,5 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
-// ------------------------------------------------------------------ //
-//  VimSearchable trait
-// ------------------------------------------------------------------ //
-
 pub trait VimSearchable {
     fn search(&mut self, query: &str);
     fn next_match(&mut self);
@@ -11,10 +7,6 @@ pub trait VimSearchable {
     fn current_query(&self) -> &str;
     fn match_count(&self) -> usize;
 }
-
-// ------------------------------------------------------------------ //
-//  SearchState
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default, Clone)]
 pub struct SearchState {
@@ -45,10 +37,6 @@ impl SearchState {
     }
 }
 
-// ------------------------------------------------------------------ //
-//  Search key handler — search bar input
-// ------------------------------------------------------------------ //
-
 /// Processes a key event while the search bar is open.
 /// Calls `target.search()` on every change.
 /// Returns `true` if the key was consumed.
@@ -75,10 +63,6 @@ pub fn handle_search_input<T: VimSearchable>(
         _ => false,
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Search key handler — normal mode
-// ------------------------------------------------------------------ //
 
 /// Processes `/`, `n`, `N` in normal mode.
 /// Returns `true` if the key was consumed.

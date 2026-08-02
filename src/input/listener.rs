@@ -9,10 +9,6 @@ use crate::config::app_config::{AppConfig, KeyBind, Modifier};
 use crate::error::AppError;
 use crate::input::device::DeviceInfo;
 
-// ------------------------------------------------------------------ //
-//  Application-level input events
-// ------------------------------------------------------------------ //
-
 /// High-level events the rest of the application cares about.
 /// Raw evdev events are translated into these before being sent
 /// over the channel.
@@ -21,10 +17,6 @@ pub enum InputEvent {
     Next,
     Pause,
 }
-
-// ------------------------------------------------------------------ //
-//  Listener
-// ------------------------------------------------------------------ //
 
 /// Owns the evdev device handle and translates raw key events into
 /// `InputEvent`s, which are sent over a std mpsc channel.
@@ -109,10 +101,6 @@ impl Listener {
     }
 }
 
-// ------------------------------------------------------------------ //
-//  Listener Builder
-// ------------------------------------------------------------------ //
-
 #[derive(Debug, Default)]
 pub struct ListenerBuilder {
     device_info: Option<DeviceInfo>,
@@ -147,10 +135,6 @@ impl ListenerBuilder {
         Ok(Listener { device, config })
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Key name parsing
-// ------------------------------------------------------------------ //
 
 /// Parses an evdev key name string (e.g. "KEY_ENTER") into a `Key`.
 /// Returns `None` if the name is not recognised.

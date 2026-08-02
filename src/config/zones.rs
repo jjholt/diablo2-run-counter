@@ -1,9 +1,5 @@
 use serde::{Deserialize, Serialize};
 
-// ------------------------------------------------------------------ //
-//  Zone
-// ------------------------------------------------------------------ //
-
 /// A single farmable zone/run type (e.g. "Baal Runs", "Chaos Sanctuary").
 /// Stored as a plain string in TOML for now. When metadata is introduced
 /// later, this struct is ready to be extended and the TOML format can
@@ -33,10 +29,6 @@ impl Zone {
             .join("_")
     }
 }
-
-// ------------------------------------------------------------------ //
-//  ZonesConfig
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ZonesConfig {

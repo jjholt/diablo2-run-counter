@@ -3,10 +3,6 @@ use std::path::PathBuf;
 
 use std::collections::HashSet;
 
-// ------------------------------------------------------------------ //
-//  Modifier
-// ------------------------------------------------------------------ //
-
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Modifier {
@@ -15,10 +11,6 @@ pub enum Modifier {
     Alt,
     Super,
 }
-
-// ------------------------------------------------------------------ //
-//  KeyBind
-// ------------------------------------------------------------------ //
 
 /// A single key, stored as its evdev key-name string (e.g. "KEY_ENTER").
 /// Using a string keeps the config human-readable and decoupled from
@@ -46,9 +38,6 @@ impl KeyBind {
         KeyBindBuilder::new()
     }
 }
-// ------------------------------------------------------------------ //
-//  KeyBind Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default)]
 
@@ -83,10 +72,6 @@ impl KeyBindBuilder {
     }
 }
 
-// ------------------------------------------------------------------ //
-//  KeyBindsConfig
-// ------------------------------------------------------------------ //
-
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct KeyBindsConfig {
     pub next: KeyBind,
@@ -120,10 +105,6 @@ impl Default for KeyBindsConfig {
             .expect("default keybinds config is valid")
     }
 }
-
-// ------------------------------------------------------------------ //
-//  KeyBindsConfig Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default)]
 pub struct KeyBindsConfigBuilder {
@@ -160,10 +141,6 @@ impl KeyBindsConfigBuilder {
         Ok(KeyBindsConfig { next, pause })
     }
 }
-
-// ------------------------------------------------------------------ //
-//  AppConfig
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct AppConfig {
@@ -207,10 +184,6 @@ impl AppConfig {
 
 
 
-
-// ------------------------------------------------------------------ //
-//  AppConfig Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default)]
 pub struct AppConfigBuilder {

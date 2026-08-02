@@ -8,10 +8,6 @@ use ratatui::{
 
 use crate::config::zones::Zone;
 
-// ------------------------------------------------------------------ //
-//  Mode
-// ------------------------------------------------------------------ //
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ZoneSelectMode {
     /// Normal vim-style navigation
@@ -21,10 +17,6 @@ pub enum ZoneSelectMode {
     /// User is typing a search query
     Search { query: String, matches: Vec<usize> },
 }
-
-// ------------------------------------------------------------------ //
-//  ZoneSelectState
-// ------------------------------------------------------------------ //
 
 pub struct ZoneSelectState {
     pub zones: Vec<Zone>,
@@ -47,10 +39,6 @@ impl ZoneSelectState {
         }
     }
 
-    // ---------------------------------------------------------------- //
-    //  Navigation
-    // ---------------------------------------------------------------- //
-
     pub fn move_down(&mut self, n: usize) {
         self.cursor = (self.cursor + n).min(self.zones.len().saturating_sub(1));
         self.list_state.select(Some(self.cursor));
@@ -70,10 +58,6 @@ impl ZoneSelectState {
         self.cursor = self.zones.len().saturating_sub(1);
         self.list_state.select(Some(self.cursor));
     }
-
-    // ---------------------------------------------------------------- //
-    //  Search
-    // ---------------------------------------------------------------- //
 
     /// Updates the match list for the current search query and jumps
     /// to the first match if any exist.
@@ -133,10 +117,6 @@ impl ZoneSelectState {
         }
     }
 
-    // ---------------------------------------------------------------- //
-    //  Selection
-    // ---------------------------------------------------------------- //
-
     /// Attempts to select a zone by 1-based number string.
     /// Returns the selected `Zone` on success.
     pub fn select_by_number(&mut self, input: &str) -> Option<Zone> {
@@ -162,10 +142,6 @@ impl ZoneSelectState {
     }
 }
 
-// ------------------------------------------------------------------ //
-//  Input handling
-// ------------------------------------------------------------------ //
-
 /// The result of processing a keypress on the zone selection screen.
 pub enum ZoneSelectAction {
     /// A zone was selected — transition to the main screen
@@ -188,9 +164,6 @@ pub fn handle_key(
     };
 
     match &state.mode.clone() {
-        // ------------------------------------------------------------ //
-        //  Search mode
-        // ------------------------------------------------------------ //
         ZoneSelectMode::Search { query, .. } => {
             match key.code {
                 KeyCode::Esc => {
@@ -222,9 +195,6 @@ pub fn handle_key(
             ZoneSelectAction::None
         }
 
-        // ------------------------------------------------------------ //
-        //  Insert mode (number input)
-        // ------------------------------------------------------------ //
         ZoneSelectMode::Insert { input } => {
             match key.code {
                 KeyCode::Esc => {
@@ -260,9 +230,6 @@ pub fn handle_key(
             ZoneSelectAction::None
         }
 
-        // ------------------------------------------------------------ //
-        //  Normal mode
-        // ------------------------------------------------------------ //
         ZoneSelectMode::Normal => {
             match (key.modifiers, key.code) {
                 // Quit
@@ -324,10 +291,6 @@ pub fn handle_key(
         }
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Rendering
-// ------------------------------------------------------------------ //
 
 pub fn draw_zone_select(frame: &mut Frame, state: &mut ZoneSelectState) {
     let area = frame.area();

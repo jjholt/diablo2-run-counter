@@ -28,10 +28,6 @@ pub fn draw_settings(frame: &mut Frame, state: &mut SettingsState) {
     draw_footer(frame, state, chunks[2]);
 }
 
-// ------------------------------------------------------------------ //
-//  Header
-// ------------------------------------------------------------------ //
-
 fn draw_header(frame: &mut Frame, area: Rect) {
     let block = Block::default()
         .borders(Borders::ALL)
@@ -46,10 +42,6 @@ fn draw_header(frame: &mut Frame, area: Rect) {
 
     frame.render_widget(paragraph, area);
 }
-
-// ------------------------------------------------------------------ //
-//  Body
-// ------------------------------------------------------------------ //
 
 fn draw_body(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
     let chunks = Layout::default()
@@ -67,10 +59,6 @@ fn draw_body(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
     draw_zones(frame, state, chunks[2]);
     draw_buttons(frame, state, chunks[3]);
 }
-
-// ------------------------------------------------------------------ //
-//  Output path
-// ------------------------------------------------------------------ //
 
 fn draw_output_path(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let is_active = state.active_section == Section::OutputPath;
@@ -104,10 +92,6 @@ fn draw_output_path(frame: &mut Frame, state: &SettingsState, area: Rect) {
         area,
     );
 }
-
-// ------------------------------------------------------------------ //
-//  Keybinds
-// ------------------------------------------------------------------ //
 
 fn draw_keybinds(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let is_active = state.active_section == Section::Keybinds;
@@ -174,10 +158,6 @@ fn draw_keybinds(frame: &mut Frame, state: &SettingsState, area: Rect) {
     frame.render_stateful_widget(list, area, &mut list_state);
 }
 
-// ------------------------------------------------------------------ //
-//  Zones
-// ------------------------------------------------------------------ //
-
 fn draw_zones(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
     let is_active = state.active_section == Section::Zones;
 
@@ -235,10 +215,6 @@ fn draw_zones(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
     }
 }
 
-// ------------------------------------------------------------------ //
-//  Buttons
-// ------------------------------------------------------------------ //
-
 fn draw_buttons(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let chunks = Layout::default()
         .direction(Direction::Horizontal)
@@ -274,10 +250,6 @@ fn draw_buttons(frame: &mut Frame, state: &SettingsState, area: Rect) {
         chunks[1],
     );
 }
-
-// ------------------------------------------------------------------ //
-//  Footer
-// ------------------------------------------------------------------ //
 
 fn draw_footer(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let (content, style) = match &state.mode {
@@ -332,10 +304,6 @@ fn draw_footer(frame: &mut Frame, state: &SettingsState, area: Rect) {
         area,
     );
 }
-
-// ------------------------------------------------------------------ //
-//  Style helpers
-// ------------------------------------------------------------------ //
 
 fn active_border(active: bool) -> Style {
     if active {

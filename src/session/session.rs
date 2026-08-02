@@ -3,20 +3,12 @@ use std::time::Duration;
 use crate::config::zones::Zone;
 use crate::session::timer::{Timer, TimerBuilder};
 
-// ------------------------------------------------------------------ //
-//  CompletedRun
-// ------------------------------------------------------------------ //
-
 /// A snapshot of a single completed run.
 #[derive(Debug, Clone)]
 pub struct CompletedRun {
     pub run_number: u32,
     pub elapsed: Duration,
 }
-
-// ------------------------------------------------------------------ //
-//  SessionState
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SessionState {
@@ -27,10 +19,6 @@ pub enum SessionState {
     /// Paused mid-run
     Paused,
 }
-
-// ------------------------------------------------------------------ //
-//  Session
-// ------------------------------------------------------------------ //
 
 pub struct Session {
     pub zone: Zone,
@@ -49,10 +37,6 @@ impl Session {
     pub fn builder() -> SessionBuilder {
         SessionBuilder::new()
     }
-
-    // ------------------------------------------------------------------ //
-    //  Keybind handlers
-    // ------------------------------------------------------------------ //
 
     /// Called when the user presses `next`.
     /// - If idle: starts the session (first run begins)
@@ -101,10 +85,6 @@ impl Session {
         }
     }
 
-    // ------------------------------------------------------------------ //
-    //  Stats helpers
-    // ------------------------------------------------------------------ //
-
     /// Rolling average over all completed runs.
     pub fn average(&self) -> Option<Duration> {
         if self.completed_runs.is_empty() {
@@ -134,10 +114,6 @@ impl Session {
         self.session_timer.elapsed()
     }
 
-    // ------------------------------------------------------------------ //
-    //  Internal
-    // ------------------------------------------------------------------ //
-
     /// Snapshots the current run, stores it, increments the counter,
     /// and resets the run timer for the next run.
     fn conclude_run(&mut self) -> CompletedRun {
@@ -151,10 +127,6 @@ impl Session {
         completed
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Session Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Debug, Default)]
 pub struct SessionBuilder {

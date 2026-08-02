@@ -6,10 +6,6 @@ use crate::input::listener::InputEvent;
 use crate::session::session::{Session, SessionState};
 use crate::writer::csv_writer::CsvWriter;
 
-// ------------------------------------------------------------------ //
-//  App
-// ------------------------------------------------------------------ //
-
 pub struct App {
     pub session: Session,
     pub config: AppConfig,
@@ -36,10 +32,6 @@ impl App {
         self.error_message = None;
     }
 
-    // ---------------------------------------------------------------- //
-    //  Handlers
-    // ---------------------------------------------------------------- //
-
     fn handle_next(&mut self) {
         if let Some(completed) = self.session.next() {
             if let Err(e) = self.csv_writer.write_run(completed) {
@@ -52,10 +44,6 @@ impl App {
         self.session.toggle_pause();
     }
 }
-
-// ------------------------------------------------------------------ //
-//  App Builder
-// ------------------------------------------------------------------ //
 
 #[derive(Default)]
 pub struct AppBuilder {

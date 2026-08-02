@@ -3,10 +3,6 @@ use ratatui::widgets::ListState;
 use crate::config::zones::Zone;
 use crate::vim::{SearchState, VimEditable, VimNavigable, VimSearchable};
 
-// ------------------------------------------------------------------ //
-//  ZoneList
-// ------------------------------------------------------------------ //
-
 pub struct ZoneList {
     pub zones: Vec<Zone>,
     pub cursor: usize,
@@ -45,10 +41,6 @@ impl ZoneList {
     pub fn is_searching(&self) -> bool {
         self.search.active
     }
-
-    // ---------------------------------------------------------------- //
-    //  Editing
-    // ---------------------------------------------------------------- //
 
     pub fn begin_edit(&mut self) {
         if self.zones.is_empty() {
@@ -102,18 +94,10 @@ impl ZoneList {
         }
     }
 
-    // ---------------------------------------------------------------- //
-    //  Internal helpers
-    // ---------------------------------------------------------------- //
-
     fn sync_cursor(&mut self) {
         self.list_state.select(Some(self.cursor));
     }
 }
-
-// ------------------------------------------------------------------ //
-//  VimNavigable
-// ------------------------------------------------------------------ //
 
 impl VimNavigable for ZoneList {
     fn move_down(&mut self, n: usize) {
@@ -140,10 +124,6 @@ impl VimNavigable for ZoneList {
         self.zones.len()
     }
 }
-
-// ------------------------------------------------------------------ //
-//  VimEditable
-// ------------------------------------------------------------------ //
 
 impl VimEditable for ZoneList {
     fn insert_above(&mut self) {
@@ -193,10 +173,6 @@ impl VimEditable for ZoneList {
         }
     }
 }
-
-// ------------------------------------------------------------------ //
-//  VimSearchable
-// ------------------------------------------------------------------ //
 
 impl VimSearchable for ZoneList {
     fn search(&mut self, query: &str) {

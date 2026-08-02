@@ -1,9 +1,5 @@
 use std::path::PathBuf;
 
-// ------------------------------------------------------------------ //
-//  PathEditState
-// ------------------------------------------------------------------ //
-
 #[derive(Debug, Clone, Default)]
 pub struct PathEditState {
     pub input: String,
@@ -52,10 +48,6 @@ impl PathEditState {
         self.completion_index = Some(next);
     }
 }
-
-// ------------------------------------------------------------------ //
-//  Tab completion helper
-// ------------------------------------------------------------------ //
 
 fn expand_tilde(path: &str) -> String {
     if path.starts_with("~/") {
