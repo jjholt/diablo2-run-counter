@@ -32,3 +32,10 @@ pub enum AppError {
     #[error("Failed to move session file: {0}")]
     FileMoveError(String),
 }
+
+
+impl From<keyboard_listener::Error> for AppError {
+    fn from(value: keyboard_listener::Error) -> Self {
+        value.into()
+    }
+}

@@ -1,10 +1,12 @@
 mod config;
 mod error;
-mod input;
+// mod input;
 mod session;
 mod tui;
 mod writer;
 mod vim;
+
+use keyboard_listener::*;
 
 use config::{load_app_config, load_zones_config};
 use session::session::Session;
@@ -23,8 +25,7 @@ fn run() -> Result<(), error::AppError> {
     let zones_config = load_zones_config()?;
 
     // Keyboard device selection
-    let devices = input::device::scan_keyboards()?;
-    let selected = input::device::select_keyboard(devices)?;
+    let selected = scan_keyboards()?.select_keyboard()?;
 
     // Placeholder session and writer — replaced after zone selection
     let placeholder_zone = zones_config.zones[0].clone();
@@ -40,7 +41,7 @@ fn run() -> Result<(), error::AppError> {
         .build()?;
 
     // Input listener
-    let (_listener_handle, input_rx) = input::listener::Listener::builder()
+    let (_listener_handle, input_rx) = keyboard_listener::Listener::builder()
         .device(selected)
         .config(app_config.clone())
         .build()?

@@ -340,6 +340,7 @@ dependencies = [
  "crossterm",
  "dirs",
  "evdev",
+ "keyboard-listener",
  "ratatui",
  "serde",
  "thiserror 2.0.19",
@@ -685,6 +686,28 @@ dependencies = [
  "hashbrown 0.16.1",
  "portable-atomic",
  "thiserror 2.0.19",
+]
+
+[[package]]
+name = "keyboard-listener"
+version = "0.1.0"
+source = "git+https://github.com/jjholt/keyboard-listener#9d89b855caa5d48d6b10b897568e5f0680a22d26"
+dependencies = [
+ "bitflags 2.13.1",
+ "evdev",
+ "keyboard-listener-derive",
+ "serde",
+ "thiserror 2.0.19",
+]
+
+[[package]]
+name = "keyboard-listener-derive"
+version = "0.1.0"
+source = "git+https://github.com/jjholt/keyboard-listener#9d89b855caa5d48d6b10b897568e5f0680a22d26"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 2.0.119",
 ]
 
 [[package]]
