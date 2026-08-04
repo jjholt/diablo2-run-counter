@@ -2,7 +2,9 @@ pub mod input;
 pub mod render;
 pub mod sections;
 
-use crate::config::app_config::AppConfig;
+use std::collections::HashSet;
+
+use crate::config::app_config::{Action, AppConfig};
 use crate::config::zones::Zone;
 use crate::tui::settings::sections::{
     keybinds::KeybindCapture, output_path::PathEditState, zones::ZoneList,
@@ -36,7 +38,7 @@ pub enum SettingsMode {
 /// Taken after every confirmed action for undo/redo.
 #[derive(Debug, Clone)]
 pub struct SettingsSnapshot {
-    pub config: AppConfig,
+    pub config: AppConfig<Action>,
     pub zones: Vec<Zone>,
 }
 
@@ -47,9 +49,9 @@ pub enum SettingsAction {
 }
 
 pub struct SettingsState {
-    pub config: AppConfig,
+    pub config: AppConfig<Action>,
     /// Original config — used to detect unsaved changes
-    pub original_config: AppConfig,
+    pub original_config: AppConfig<Action>,
     pub zone_list: ZoneList,
     /// Original zones — used to detect unsaved changes
     pub original_zones: Vec<Zone>,
@@ -184,7 +186,7 @@ impl SettingsState {
 
 /// Everything else
 impl SettingsState {
-    pub fn new(config: AppConfig, zones: Vec<Zone>) -> Self {
+    pub fn new(config: AppConfig<Action>, zones: Vec<Zone>) -> Self {
         Self {
             original_config: config.clone(),
             original_zones: zones.clone(),
@@ -208,7 +210,12 @@ impl SettingsState {
     }
 
     pub fn validate_keybinds(&self) -> Option<String> {
-        if self.config.keybinds.next == self.config.keybinds.pause {
+        let mut seen = HashSet::new();
+        let has_duplicate = self.config.keybinds.iter().any(|k| {
+            !seen.insert((k.modifiers, k.key))
+        });
+
+        if has_duplicate {
             Some("Duplicate keybind: next and pause cannot be the same".to_string())
         } else {
             None

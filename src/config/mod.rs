@@ -6,7 +6,7 @@ use std::{fs, path::PathBuf};
 use app_config::AppConfig;
 use zones::ZonesConfig;
 
-use crate::error::AppError;
+use crate::{config::app_config::Action, error::AppError};
 
 /// Returns `~/.config/diablo2-counter`, creating it if necessary.
 pub fn config_dir() -> Result<PathBuf, AppError> {
@@ -17,22 +17,22 @@ pub fn config_dir() -> Result<PathBuf, AppError> {
 }
 
 /// Loads `config.toml`. Creates the file with defaults if it does not exist.
-pub fn load_app_config() -> Result<AppConfig, AppError> {
+pub fn load_app_config() -> Result<AppConfig<app_config::Action>, AppError> {
     let path = config_dir()?.join("config.toml");
 
     if !path.exists() {
-        let default = AppConfig::default_config();
+        let default = AppConfig::default();
         save_app_config(&default)?;
         return Ok(default);
     }
 
     let raw = fs::read_to_string(&path)?;
-    let config: AppConfig = toml::from_str(&raw)?;
+    let config: AppConfig<app_config::Action> = toml::from_str(&raw)?;
     Ok(config)
 }
 
 /// Serializes `config` and writes it to `config.toml`.
-pub fn save_app_config(config: &AppConfig) -> Result<(), AppError> {
+pub fn save_app_config(config: &AppConfig<Action>) -> Result<(), AppError> {
     let path = config_dir()?.join("config.toml");
     let contents = toml::to_string_pretty(config)?;
     fs::write(path, contents)?;

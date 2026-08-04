@@ -6,8 +6,10 @@ use ratatui::{
     widgets::{Block, Borders, List, ListItem, ListState, Paragraph},
 };
 
-use crate::tui::settings::{Section, SettingsMode, SettingsState};
-use crate::tui::format::format_keybind;
+use crate::{
+    Action,
+    tui::settings::{Section, SettingsMode, SettingsState},
+};
 
 use crate::vim::VimSearchable;
 
@@ -47,10 +49,10 @@ fn draw_body(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
     let chunks = Layout::default()
         .direction(Direction::Vertical)
         .constraints([
-            Constraint::Length(3),  // output path
-            Constraint::Length(4),  // keybinds (border + 2 rows)
-            Constraint::Min(0),     // zones
-            Constraint::Length(3),  // buttons
+            Constraint::Length(3), // output path
+            Constraint::Length(4), // keybinds (border + 2 rows)
+            Constraint::Min(0),    // zones
+            Constraint::Length(3), // buttons
         ])
         .split(area);
 
@@ -77,7 +79,9 @@ fn draw_output_path(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let text_style = if is_editing {
         Style::default().fg(Color::Yellow)
     } else if is_active {
-        Style::default().fg(Color::White).add_modifier(Modifier::BOLD)
+        Style::default()
+            .fg(Color::White)
+            .add_modifier(Modifier::BOLD)
     } else {
         Style::default().fg(Color::DarkGray)
     };
@@ -97,47 +101,42 @@ fn draw_keybinds(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let is_active = state.active_section == Section::Keybinds;
     let is_capturing = state.mode == SettingsMode::CapturingKeybind;
 
-    let keybinds = [
-        ("Next", &state.config.keybinds.next, 0usize),
-        ("Pause", &state.config.keybinds.pause, 1usize),
-    ];
+    let keybinds = state.config.keybinds.clone();
 
     let items: Vec<ListItem> = keybinds
         .iter()
-        .map(|(label, bind, idx)| {
-            let selected = is_active && state.keybind_cursor == *idx;
+        .enumerate()
+        .map(|(idx, keybind)| {
+            let selected = is_active && state.keybind_cursor == idx;
             let capturing_this = is_capturing
                 && state.capture.as_ref().map_or(false, |c| {
-                    (*idx == 0
-                        && c.target == crate::tui::settings::sections::keybinds::KeybindTarget::Next)
-                        || (*idx == 1
-                            && c.target
-                                == crate::tui::settings::sections::keybinds::KeybindTarget::Pause)
+                    (idx == 0 && c.target == Action::Next)
+                        || (idx == 1 && c.target == Action::Pause)
                 });
 
             let value = if capturing_this {
                 let remaining = state.capture.as_ref().map_or(0, |c| c.remaining());
                 format!("Press new keybind... ({}s)", remaining)
             } else {
-                format_keybind(bind)
+                keybind.to_string()
             };
 
-            let label_span = Span::styled(
-                format!("  {:<10}", label),
-                Style::default().fg(Color::DarkGray),
-            );
             let value_span = Span::styled(
                 value,
                 if capturing_this {
-                    Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+                    Style::default()
+                        .fg(Color::Yellow)
+                        .add_modifier(Modifier::BOLD)
                 } else if selected {
-                    Style::default().fg(Color::White).add_modifier(Modifier::BOLD)
+                    Style::default()
+                        .fg(Color::White)
+                        .add_modifier(Modifier::BOLD)
                 } else {
                     Style::default().fg(Color::Cyan)
                 },
             );
 
-            ListItem::new(Line::from(vec![label_span, value_span]))
+            ListItem::new(Line::from(vec![value_span]))
         })
         .collect();
 
@@ -153,7 +152,11 @@ fn draw_keybinds(frame: &mut Frame, state: &SettingsState, area: Rect) {
                 .title(" Keybinds ")
                 .border_style(active_border(is_active)),
         )
-        .highlight_style(Style::default().bg(Color::DarkGray).add_modifier(Modifier::BOLD));
+        .highlight_style(
+            Style::default()
+                .bg(Color::DarkGray)
+                .add_modifier(Modifier::BOLD),
+        );
 
     frame.render_stateful_widget(list, area, &mut list_state);
 }
@@ -188,7 +191,9 @@ fn draw_zones(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
             let style = if is_editing {
                 Style::default().fg(Color::Yellow)
             } else if is_match {
-                Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Yellow)
+                    .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(Color::White)
             };
@@ -204,7 +209,11 @@ fn draw_zones(frame: &mut Frame, state: &mut SettingsState, area: Rect) {
                 .title(" Zones ")
                 .border_style(active_border(is_active)),
         )
-        .highlight_style(Style::default().bg(Color::DarkGray).add_modifier(Modifier::BOLD))
+        .highlight_style(
+            Style::default()
+                .bg(Color::DarkGray)
+                .add_modifier(Modifier::BOLD),
+        )
         .highlight_symbol("");
 
     if is_active {
@@ -228,7 +237,10 @@ fn draw_buttons(frame: &mut Frame, state: &SettingsState, area: Rect) {
         Paragraph::new(Line::from(Span::styled(
             "  [ Save ]",
             if save_active {
-                Style::default().fg(Color::Black).bg(Color::Green).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::Green)
+                    .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(Color::Green)
             },
@@ -241,7 +253,10 @@ fn draw_buttons(frame: &mut Frame, state: &SettingsState, area: Rect) {
         Paragraph::new(Line::from(Span::styled(
             "  [ Cancel ]",
             if cancel_active {
-                Style::default().fg(Color::Black).bg(Color::Red).add_modifier(Modifier::BOLD)
+                Style::default()
+                    .fg(Color::Black)
+                    .bg(Color::Red)
+                    .add_modifier(Modifier::BOLD)
             } else {
                 Style::default().fg(Color::Red)
             },
@@ -253,13 +268,14 @@ fn draw_buttons(frame: &mut Frame, state: &SettingsState, area: Rect) {
 
 fn draw_footer(frame: &mut Frame, state: &SettingsState, area: Rect) {
     let (content, style) = match &state.mode {
-        SettingsMode::CommandLine { input } => (
-            format!(":{}",  input),
-            Style::default().fg(Color::White),
-        ),
+        SettingsMode::CommandLine { input } => {
+            (format!(":{}", input), Style::default().fg(Color::White))
+        }
         SettingsMode::UnsavedWarning => (
             "  Unsaved changes — Enter to discard and quit, Esc to go back".to_string(),
-            Style::default().fg(Color::Yellow).add_modifier(Modifier::BOLD),
+            Style::default()
+                .fg(Color::Yellow)
+                .add_modifier(Modifier::BOLD),
         ),
         SettingsMode::EditingPath => (
             "  Tab: complete   Enter: confirm   Esc: cancel".to_string(),
@@ -275,23 +291,25 @@ fn draw_footer(frame: &mut Frame, state: &SettingsState, area: Rect) {
         ),
         SettingsMode::Normal => {
             if let Some(ref err) = state.error {
-                (
-                    format!("  Error: {}", err),
-                    Style::default().fg(Color::Red),
-                )
+                (format!("  Error: {}", err), Style::default().fg(Color::Red))
             } else if state.zone_list.is_searching() {
                 (
                     format!(
                         "  /{}_   ({} match{})",
                         state.zone_list.current_query(),
                         state.zone_list.match_count(),
-                        if state.zone_list.match_count() == 1 { "" } else { "es" }
+                        if state.zone_list.match_count() == 1 {
+                            ""
+                        } else {
+                            "es"
+                        }
                     ),
                     Style::default().fg(Color::Yellow),
                 )
             } else {
                 (
-                    "  j/k: navigate   Enter: edit   :: command   Tab: buttons   q: quit".to_string(),
+                    "  j/k: navigate   Enter: edit   :: command   Tab: buttons   q: quit"
+                        .to_string(),
                     Style::default().fg(Color::DarkGray),
                 )
             }

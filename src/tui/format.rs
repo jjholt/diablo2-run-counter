@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::config::app_config::{KeyBind, Modifier};
+use keyboard_listener::Modifier;
 
 /// Formats a `Duration` as `HH:MM:SS`.
 pub fn format_duration(d: Duration) -> String {
@@ -14,29 +14,6 @@ pub fn format_duration(d: Duration) -> String {
 /// Formats a `Duration` or returns `"--:--:--"` if `None`.
 pub fn format_duration_or_empty(d: Option<Duration>) -> String {
     d.map(format_duration).unwrap_or_else(|| "--:--:--".to_string())
-}
-
-/// Formats a `KeyBind` as a human-readable string e.g. `"Ctrl+Enter"`.
-pub fn format_keybind(bind: &KeyBind) -> String {
-    let mut parts: Vec<String> = bind
-        .modifiers
-        .iter()
-        .map(format_modifier)
-        .collect();
-
-    // Sort for consistent display order
-    parts.sort();
-
-    // Strip KEY_ prefix and title-case the key name
-    let key = bind
-        .key
-        .strip_prefix("KEY_")
-        .unwrap_or(&bind.key)
-        .to_string();
-    let key = title_case(&key);
-
-    parts.push(key);
-    parts.join("+")
 }
 
 fn format_modifier(m: &Modifier) -> String {

@@ -1,7 +1,8 @@
 use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
 
+use crate::config::app_config::Action;
 use crate::tui::settings::sections::keybinds::{
-    KeybindCapture, KeybindTarget, build_keybind, keycode_to_evdev_name,
+    KeybindCapture, build_keybind, keycode_to_evdev_name,
 };
 use crate::tui::settings::sections::output_path::PathEditState;
 use crate::tui::settings::sections::zones::ZoneEdit;
@@ -146,20 +147,25 @@ fn handle_capturing_keybind(state: &mut SettingsState, key: KeyEvent) -> Setting
         return SettingsAction::None;
     };
 
-    let Some(key_name) = keycode_to_evdev_name(key.code) else {
+    let Some(_key_name) = keycode_to_evdev_name(key.code) else {
         state.error = Some("Unrecognised key — try again".to_string());
         state.mode = SettingsMode::Normal;
         return SettingsAction::None;
     };
 
-    let new_bind = build_keybind(key_name, key.modifiers);
+    let new_bind = build_keybind(key.code, key.modifiers);
 
     state.push_snapshot();
 
-    match capture.target {
-        KeybindTarget::Next => state.config.keybinds.next = new_bind,
-        KeybindTarget::Pause => state.config.keybinds.pause = new_bind,
-    }
+    let _ = state
+        .config
+        .keybinds
+        .iter_mut()
+        .find(|k| k.action == capture.target)
+        .map(|k| {
+            k.key = new_bind.key;
+            k.modifiers = new_bind.modifiers;
+        });
 
     if let Some(err) = state.validate_keybinds() {
         state.error = Some(err);
@@ -304,8 +310,8 @@ fn handle_enter(state: &mut SettingsState) -> SettingsAction {
         }
         Section::Keybinds => {
             let target = match state.keybind_cursor {
-                0 => KeybindTarget::Next,
-                _ => KeybindTarget::Pause,
+                0 => Action::Next,
+                _ => Action::Pause,
             };
             state.capture = Some(KeybindCapture::new(target));
             state.mode = SettingsMode::CapturingKeybind;
