@@ -6,7 +6,7 @@ mod tui;
 mod writer;
 mod vim;
 
-use keyboard_listener::*;
+use keyboard_listener::prelude::*;
 
 use config::{load_app_config, load_zones_config};
 use session::session::Session;
@@ -43,7 +43,7 @@ fn run() -> Result<(), error::AppError> {
         .build()?;
 
     // Input listener
-    let (_listener_handle, input_rx) = keyboard_listener::Listener::builder()
+    let (_listener_handle, input_rx) = Listener::builder()
         .device(selected)
         .binds(app_config.keybinds.clone())
         .build()?

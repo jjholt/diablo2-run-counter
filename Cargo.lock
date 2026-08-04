@@ -691,7 +691,7 @@ dependencies = [
 [[package]]
 name = "keyboard-listener"
 version = "0.1.0"
-source = "git+https://github.com/jjholt/keyboard-listener#8ad905c625d34ff84d9a30327cfc9b599ed60447"
+source = "git+https://github.com/jjholt/keyboard-listener#c7b18e143d77fd4eebe345a21c7e029ad6b0f46c"
 dependencies = [
  "bitflags 2.13.1",
  "evdev",
@@ -704,7 +704,7 @@ dependencies = [
 [[package]]
 name = "keyboard-listener-derive"
 version = "0.1.0"
-source = "git+https://github.com/jjholt/keyboard-listener#8ad905c625d34ff84d9a30327cfc9b599ed60447"
+source = "git+https://github.com/jjholt/keyboard-listener#c7b18e143d77fd4eebe345a21c7e029ad6b0f46c"
 dependencies = [
  "proc-macro2",
  "quote",

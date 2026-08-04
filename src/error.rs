@@ -34,8 +34,8 @@ pub enum AppError {
 }
 
 
-impl From<keyboard_listener::Error> for AppError {
-    fn from(value: keyboard_listener::Error) -> Self {
+impl From<keyboard_listener::error::Error> for AppError {
+    fn from(value: keyboard_listener::error::Error) -> Self {
         value.into()
     }
 }

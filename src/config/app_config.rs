@@ -2,7 +2,7 @@ use evdev::KeyCode;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-use keyboard_listener::{Keybind, InputEvent, Modifier};
+use keyboard_listener::prelude::*;
 #[derive(Clone, PartialEq, Debug, InputEvent,Default, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Action{
@@ -18,10 +18,9 @@ impl std::fmt::Display for Action {
     }
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct AppConfig<A: InputEvent> {
-    #[serde(default)]
-    pub keybinds: Vec<Keybind<A>>,
+    pub keybinds: Keybinds<A>,
     /// Root directory where session CSVs are written.
     /// Defaults to ~/diablo2-counter
     /// Stored as-is (~ and $HOME are not expanded at serialization time)
@@ -36,7 +35,7 @@ impl Default for AppConfig<Action> {
             Keybind::new(KeyCode::KEY_G, &[Modifier::Ctrl], Action::Pause),
         ];
         Self {
-            keybinds,
+            keybinds: Keybinds::from_vec(keybinds),
             output_path: "~/diablo2-counter".to_string(),
         }
     }
@@ -88,14 +87,15 @@ impl AppConfigBuilder<Action> {
     /// Returns an error string if any field was never set.
     pub fn build(self) -> Result<AppConfig<Action>, crate::Error> {
         if self.keybinds.is_empty() {
-            return Err(keyboard_listener::Error::NoKeybindsSet.into())
+            return Err(Error::NoKeybindsSet.into())
         }
         let output_path = self
             .output_path
             .ok_or_else(|| crate::Error::Config("Missing output path".to_string()))?;
+        let keybinds = Keybinds::from_vec(self.keybinds);
 
         Ok(AppConfig {
-            keybinds: self.keybinds,
+            keybinds,
             output_path,
         })
     }
