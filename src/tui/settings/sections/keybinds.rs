@@ -1,25 +1,19 @@
-use std::collections::HashSet;
 use std::time::{Duration, Instant};
 
 use crossterm::event::KeyModifiers;
+use keyboard_listener::{Keybind, Modifier};
 
-use crate::config::app_config::{KeyBind, Modifier};
+use crate::Action;
 
 #[derive(Debug, Clone)]
 pub struct KeybindCapture {
-    pub target: KeybindTarget,
+    pub target: Action,
     pub started_at: Instant,
     pub timeout: Duration,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum KeybindTarget {
-    Next,
-    Pause,
-}
-
 impl KeybindCapture {
-    pub fn new(target: KeybindTarget) -> Self {
+    pub fn new(target: Action) -> Self {
         Self {
             target,
             started_at: Instant::now(),
@@ -38,23 +32,22 @@ impl KeybindCapture {
     }
 }
 
-pub fn build_keybind(key_name: String, crossterm_modifiers: KeyModifiers) -> KeyBind {
-    let mut modifiers = HashSet::new();
+pub fn build_keybind(code: crossterm::event::KeyCode, crossterm_modifiers: KeyModifiers) -> Keybind<Action> {
+    let mut modifiers = Vec::new();
 
     if crossterm_modifiers.contains(KeyModifiers::CONTROL) {
-        modifiers.insert(Modifier::Ctrl);
+        modifiers.push(Modifier::Ctrl);
     }
     if crossterm_modifiers.contains(KeyModifiers::SHIFT) {
-        modifiers.insert(Modifier::Shift);
+        modifiers.push(Modifier::Shift);
     }
     if crossterm_modifiers.contains(KeyModifiers::ALT) {
-        modifiers.insert(Modifier::Alt);
+        modifiers.push(Modifier::Alt);
     }
 
-    KeyBind {
-        key: key_name,
-        modifiers,
-    }
+    let key = keyboard_listener::keys::key_from_str(&keycode_to_evdev_name(code).unwrap()).unwrap();
+
+    Keybind::new(key, &modifiers, Action::None)
 }
 
 pub fn keycode_to_evdev_name(code: crossterm::event::KeyCode) -> Option<String> {

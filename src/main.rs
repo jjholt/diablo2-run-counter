@@ -13,6 +13,8 @@ use session::session::Session;
 use tui::app::App;
 use writer::csv_writer::CsvWriter;
 
+pub use config::app_config::Action;
+
 fn main() {
     if let Err(e) = run() {
         eprintln!("\nError: {e}");
@@ -43,7 +45,7 @@ fn run() -> Result<(), error::AppError> {
     // Input listener
     let (_listener_handle, input_rx) = keyboard_listener::Listener::builder()
         .device(selected)
-        .config(app_config.clone())
+        .binds(app_config.keybinds.clone())
         .build()?
         .spawn();
 

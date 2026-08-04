@@ -8,7 +8,7 @@ use ratatui::{
 
 use crate::session::session::SessionState;
 use crate::tui::app::App;
-use crate::tui::format::{format_duration, format_duration_or_empty, format_keybind};
+use crate::tui::format::{format_duration, format_duration_or_empty};
 
 pub fn draw(frame: &mut Frame, app: &App) {
     let area = frame.area();
@@ -154,19 +154,18 @@ fn draw_body(frame: &mut Frame, app: &App, area: Rect) {
 }
 
 fn draw_footer(frame: &mut Frame, app: &App, area: Rect) {
-    let next_bind = format_keybind(&app.config.keybinds.next);
-    let next_str = &format!("Next: {}", next_bind);
-    let pause_bind = format_keybind(&app.config.keybinds.pause);
-    let pause_str = &format!("Pause: {}", pause_bind);
+    let mut spans = vec![Span::raw("  ")];
+    let texts= app.config.keybinds.iter().map(|k| k.to_string());
+    for (i, text) in texts.enumerate() {
+        if i > 0 {
+            spans.push(Span::raw("    "));
+        }
+        spans.push(hint_key(text));
+    }
+    spans.push(Span::raw("    "));
+    spans.push(hint_key("Settings: ?".to_string()));
 
-    let line = Line::from(vec![
-        Span::raw("  "),
-        hint_key(next_str),
-        Span::raw("    "),
-        hint_key(pause_str),
-        Span::raw("    "),
-        hint_key("Settings: ?"),
-    ]);
+    let line = Line::from(spans);
 
     let block = Block::default().borders(Borders::ALL);
     let paragraph = Paragraph::new(line).block(block);
@@ -226,6 +225,6 @@ fn stat_style() -> Style {
     Style::default().fg(Color::Cyan)
 }
 
-fn hint_key(text: &str) -> Span<'_> {
+fn hint_key(text: String) -> Span<'static> {
     Span::styled(text, Style::default().fg(Color::DarkGray))
 }

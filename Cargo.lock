@@ -691,19 +691,20 @@ dependencies = [
 [[package]]
 name = "keyboard-listener"
 version = "0.1.0"
-source = "git+https://github.com/jjholt/keyboard-listener#9d89b855caa5d48d6b10b897568e5f0680a22d26"
+source = "git+https://github.com/jjholt/keyboard-listener#8ad905c625d34ff84d9a30327cfc9b599ed60447"
 dependencies = [
  "bitflags 2.13.1",
  "evdev",
  "keyboard-listener-derive",
  "serde",
  "thiserror 2.0.19",
+ "toml",
 ]
 
 [[package]]
 name = "keyboard-listener-derive"
 version = "0.1.0"
-source = "git+https://github.com/jjholt/keyboard-listener#9d89b855caa5d48d6b10b897568e5f0680a22d26"
+source = "git+https://github.com/jjholt/keyboard-listener#8ad905c625d34ff84d9a30327cfc9b599ed60447"
 dependencies = [
  "proc-macro2",
  "quote",

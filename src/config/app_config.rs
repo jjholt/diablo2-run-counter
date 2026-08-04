@@ -1,151 +1,27 @@
+use evdev::KeyCode;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
-use std::collections::HashSet;
-
-#[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
+use keyboard_listener::{Keybind, InputEvent, Modifier};
+#[derive(Clone, PartialEq, Debug, InputEvent,Default, Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
-pub enum Modifier {
-    Ctrl,
-    Shift,
-    Alt,
-    Super,
+pub enum Action{
+    Next,
+    Pause,
+    #[default]
+    None,
 }
 
-/// A single key, stored as its evdev key-name string (e.g. "KEY_ENTER").
-/// Using a string keeps the config human-readable and decoupled from
-/// evdev types at the serialization layer.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct KeyBind {
-    /// The evdev key name, e.g. "KEY_ENTER", "KEY_P"
-    pub key: String,
-    /// The set of modifiers that must be held, e.g. {Ctrl, Shift}
-    /// An empty set means no modifier required
-    pub modifiers: HashSet<Modifier>,
-}
-
-impl Default for KeyBind {
-    fn default() -> Self {
-        KeyBind {
-            key: String::new(),
-            modifiers: HashSet::new(),
-        }
+impl std::fmt::Display for Action {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{:?}", self)
     }
 }
 
-impl KeyBind {
-    pub fn builder() -> KeyBindBuilder {
-        KeyBindBuilder::new()
-    }
-}
-
-#[derive(Debug, Default)]
-
-pub struct KeyBindBuilder {
-    key: Option<String>,
-    modifiers: HashSet<Modifier>,
-}
-
-impl KeyBindBuilder {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn key(mut self, key: impl Into<String>) -> Self {
-        self.key = Some(key.into());
-        self
-    }
-
-    pub fn modifiers(mut self, modifiers: &[Modifier]) -> Self {
-        self.modifiers.extend(modifiers.iter().cloned());
-        self
-    }
-
-    pub fn build(self) -> Result<KeyBind, String> {
-        let key = self
-            .key
-            .ok_or_else(|| "KeyBind requires a key".to_string())?;
-        Ok(KeyBind {
-            key,
-            modifiers: self.modifiers,
-        })
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct KeyBindsConfig {
-    pub next: KeyBind,
-    pub pause: KeyBind,
-}
-
-impl KeyBindsConfig {
-    pub fn builder() -> KeyBindsConfigBuilder {
-        KeyBindsConfigBuilder::new()
-    }
-}
-
-impl Default for KeyBindsConfig {
-    fn default() -> Self {
-        KeyBindsConfig::builder()
-            .next(
-                KeyBind::builder()
-                    .key("KEY_ENTER")
-                    .modifiers(&[Modifier::Ctrl])
-                    .build()
-                    .expect("default next keybind is valid"),
-            )
-            .pause(
-                KeyBind::builder()
-                    .key("KEY_P")
-                    .modifiers(&[Modifier::Ctrl])
-                    .build()
-                    .expect("default pause keybind is valid"),
-            )
-            .build()
-            .expect("default keybinds config is valid")
-    }
-}
-
-#[derive(Debug, Default)]
-pub struct KeyBindsConfigBuilder {
-    next: Option<KeyBind>,
-    pause: Option<KeyBind>,
-}
-
-impl KeyBindsConfigBuilder {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn next(mut self, bind: KeyBind) -> Self {
-        self.next = Some(bind);
-        self
-    }
-
-    pub fn pause(mut self, bind: KeyBind) -> Self {
-        self.pause = Some(bind);
-        self
-    }
-
-    /// Consumes the builder and returns a `KeyBindsConfig`.
-    ///
-    /// # Errors
-    /// Returns an error string if any keybind was never set.
-    pub fn build(self) -> Result<KeyBindsConfig, String> {
-        let next = self
-            .next
-            .ok_or_else(|| "KeyBindsConfig requires `next`".to_string())?;
-        let pause = self
-            .pause
-            .ok_or_else(|| "KeyBindsConfig requires `pause`".to_string())?;
-        Ok(KeyBindsConfig { next, pause })
-    }
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-pub struct AppConfig {
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub struct AppConfig<A: InputEvent> {
     #[serde(default)]
-    pub keybinds: KeyBindsConfig,
+    pub keybinds: Vec<Keybind<A>>,
     /// Root directory where session CSVs are written.
     /// Defaults to ~/diablo2-counter
     /// Stored as-is (~ and $HOME are not expanded at serialization time)
@@ -153,22 +29,22 @@ pub struct AppConfig {
     pub output_path: String,
 }
 
-impl Default for AppConfig {
+impl Default for AppConfig<Action> {
     fn default() -> Self {
-        Self::default_config()
+        let keybinds = vec![
+            Keybind::new(KeyCode::KEY_A, &[Modifier::Ctrl], Action::Next),
+            Keybind::new(KeyCode::KEY_G, &[Modifier::Ctrl], Action::Pause),
+        ];
+        Self {
+            keybinds,
+            output_path: "~/diablo2-counter".to_string(),
+        }
     }
 }
 
-impl AppConfig {
-    pub fn builder() -> AppConfigBuilder {
+impl AppConfig<Action> {
+    pub fn builder() -> AppConfigBuilder<Action> {
         AppConfigBuilder::new()
-    }
-
-    pub fn default_config() -> Self {
-        Self {
-            keybinds: KeyBindsConfig::default(),
-            output_path: "~/diablo2-counter".to_string(),
-        }
     }
 
     /// Expands ~ in the output path at runtime.
@@ -182,22 +58,22 @@ impl AppConfig {
     }
 }
 
-
-
-
 #[derive(Debug, Default)]
-pub struct AppConfigBuilder {
-    keybinds: Option<KeyBindsConfig>,
+pub struct AppConfigBuilder<A: InputEvent> {
+    keybinds: Vec<Keybind<A>>,
     output_path: Option<String>,
 }
 
-impl AppConfigBuilder {
+impl AppConfigBuilder<Action> {
     pub fn new() -> Self {
-        Self::default()
+        Self {
+            keybinds: Vec::new(),
+            output_path: Some(String::new()),
+        }
     }
 
-    pub fn keybinds(mut self, keybinds: KeyBindsConfig) -> Self {
-        self.keybinds = Some(keybinds);
+    pub fn binds(mut self, keybinds: Vec<Keybind<Action>>) -> Self {
+        self.keybinds.extend(keybinds);
         self
     }
 
@@ -210,16 +86,16 @@ impl AppConfigBuilder {
     ///
     /// # Errors
     /// Returns an error string if any field was never set.
-    pub fn build(self) -> Result<AppConfig, String> {
-        let keybinds = self
-            .keybinds
-            .ok_or_else(|| "AppConfig requires `keybinds`".to_string())?;
+    pub fn build(self) -> Result<AppConfig<Action>, crate::Error> {
+        if self.keybinds.is_empty() {
+            return Err(keyboard_listener::Error::NoKeybindsSet.into())
+        }
         let output_path = self
             .output_path
-            .ok_or_else(|| "AppConfig requires `output_path`".to_string())?;
+            .ok_or_else(|| crate::Error::Config("Missing output path".to_string()))?;
 
         Ok(AppConfig {
-            keybinds,
+            keybinds: self.keybinds,
             output_path,
         })
     }

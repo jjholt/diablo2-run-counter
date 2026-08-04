@@ -15,11 +15,11 @@ use crossterm::{
         disable_raw_mode, enable_raw_mode, EnterAlternateScreen, LeaveAlternateScreen,
     },
 };
+use keyboard_listener::InputEvent;
 use ratatui::{backend::CrosstermBackend, Terminal};
 
-use crate::config::zones::Zone;
+use crate::{Action, config::zones::Zone};
 use crate::error::AppError;
-use crate::input::listener::InputEvent;
 use crate::tui::app::App;
 use crate::tui::zone_select::{draw_zone_select, handle_key as zone_handle_key, ZoneSelectAction, ZoneSelectState};
 
@@ -32,9 +32,9 @@ use crate::tui::settings::{
 
 const TICK_RATE: Duration = Duration::from_millis(500);
 
-pub fn run(
+pub fn run (
     mut app: App,
-    input_rx: Receiver<InputEvent>,
+    input_rx: Receiver<Action>,
     zones: Vec<Zone>,
 ) -> Result<(), AppError> {
     enable_raw_mode().map_err(|e| AppError::Input(e.to_string()))?;
@@ -62,10 +62,10 @@ pub fn run(
     result
 }
 
-fn run_inner(
+fn run_inner (
     terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
     app: &mut App,
-    input_rx: Receiver<InputEvent>,
+    input_rx: Receiver<Action>,
     zones: Vec<Zone>,
 ) -> Result<(), AppError> {
     // Phase 1: zone selection
@@ -114,10 +114,10 @@ fn zone_selection_loop(
     }
 }
 
-fn main_loop(
+fn main_loop (
     terminal: &mut Terminal<CrosstermBackend<io::Stdout>>,
     app: &mut App,
-    input_rx: Receiver<InputEvent>,
+    input_rx: Receiver<Action>,
 ) -> Result<(), AppError> {
     loop {
         terminal

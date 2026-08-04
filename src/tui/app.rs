@@ -1,14 +1,15 @@
 use std::sync::mpsc::Receiver;
 
-use crate::config::app_config::AppConfig;
+use keyboard_listener::InputEvent;
+
+use crate::config::app_config::{Action, AppConfig};
 use crate::config::zones::Zone;
-use crate::input::listener::InputEvent;
 use crate::session::session::{Session, SessionState};
 use crate::writer::csv_writer::CsvWriter;
 
 pub struct App {
     pub session: Session,
-    pub config: AppConfig,
+    pub config: AppConfig<Action>,
     pub csv_writer: CsvWriter,
     pub should_quit: bool,
     pub error_message: Option<String>,
@@ -20,10 +21,19 @@ impl App {
     }
 
     /// Processes a single `InputEvent` from the listener thread.
-    pub fn handle_input(&mut self, event: InputEvent) {
+    pub fn handle_input(&mut self, event: Action) {
         match event {
-            InputEvent::Next => self.handle_next(),
-            InputEvent::Pause => self.handle_pause(),
+            Action::Next => {
+                if let Some(completed) = self.session.next() {
+                    if let Err(e) = self.csv_writer.write_run(completed) {
+                        self.error_message = Some(format!("Failed to write run: {e}"));
+                    }
+                }
+            }
+            Action::Pause => {
+                self.session.toggle_pause();
+            }
+            Action::None => {}
         }
     }
 
@@ -32,23 +42,12 @@ impl App {
         self.error_message = None;
     }
 
-    fn handle_next(&mut self) {
-        if let Some(completed) = self.session.next() {
-            if let Err(e) = self.csv_writer.write_run(completed) {
-                self.error_message = Some(format!("Failed to write run: {e}"));
-            }
-        }
-    }
-
-    fn handle_pause(&mut self) {
-        self.session.toggle_pause();
-    }
 }
 
 #[derive(Default)]
 pub struct AppBuilder {
     session: Option<Session>,
-    config: Option<AppConfig>,
+    config: Option<AppConfig<Action>>,
     csv_writer: Option<CsvWriter>,
 }
 
@@ -62,7 +61,7 @@ impl AppBuilder {
         self
     }
 
-    pub fn config(mut self, config: AppConfig) -> Self {
+    pub fn config(mut self, config: AppConfig<Action>) -> Self {
         self.config = Some(config);
         self
     }
